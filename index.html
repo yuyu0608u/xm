@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数字华容道 - 经典滑块拼图游戏</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a237e, #311b92);
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        h1 {
+            font-size: 3.2rem;
+            margin-bottom: 10px;
+            color: #bb86fc;
+            text-shadow: 2px 2px 0 #3700b3;
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #b8f2e6;
+            margin-bottom: 10px;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .info-box {
+            flex: 1;
+            min-width: 200px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .info-title {
+            font-size: 1rem;
+            color: #b8f2e6;
+            margin-bottom: 8px;
+        }
+
+        .info-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #bb86fc;
+        }
+
+        .game-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .board-container {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .game-board {
+            display: grid;
+            grid-gap: 10px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+        }
+
+        .tile {
+            background: linear-gradient(145deg, #4a4e9c, #3a3e8c);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tile:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .tile.movable {
+            background: linear-gradient(145deg, #6a6ecf, #5a5ebf);
+            animation: pulse 2s infinite;
+        }
+
+        .tile.empty {
+            background-color: transparent;
+            box-shadow: none;
+            cursor: default;
+        }
+
+        .tile.empty:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .tile.correct {
+            background: linear-gradient(145deg, #4caf50, #3d8b40);
+        }
+
+        .tile.solved {
+            animation: celebrate 0.5s ease;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .new-game-btn {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .new-game-btn:hover {
+            background-color: #45a049;
+            transform: translateY(-3px);
+        }
+
+        .shuffle-btn {
+            background-color: #2196F3;
+            color: white;
+        }
+
+        .shuffle-btn:hover {
+            background-color: #0b7dda;
+            transform: translateY(-3px);
+        }
+
+        .hint-btn {
+            background-color: #ff9800;
+            color: white;
+        }
+
+        .hint-btn:hover {
+            background-color: #e68a00;
+            transform: translateY(-3px);
+        }
+
+        .difficulty-selector {
+            display: flex;
+            align-items: center;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            padding: 5px;
+        }
+
+        .difficulty-btn {
+            padding: 10px 20px;
+            background-color: transparent;
+            color: #b8f2e6;
+            border-radius: 40px;
+            font-size: 1rem;
+            box-shadow: none;
+        }
+
+        .difficulty-btn.active {
+            background-color: #bb86fc;
+            color: #121212;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .difficulty-btn:hover:not(.active) {
+            background-color: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .instructions {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            max-width: 800px;
+        }
+
+        .instructions h2 {
+            color: #bb86fc;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+
+        .instructions-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .instructions-column ul {
+            list-style-type: none;
+            padding-left: 10px;
+        }
+
+        .instructions-column li {
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            line-height: 1.5;
+        }
+
+        .instructions-column i {
+            color: #bb86fc;
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        .victory-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .victory-message {
+            background: linear-gradient(135deg, #1a237e, #311b92);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+            animation: popIn 0.5s ease;
+        }
+
+        .victory-message h2 {
+            font-size: 3rem;
+            color: #4caf50;
+            margin-bottom: 20px;
+        }
+
+        .victory-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .victory-stat {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .victory-stat .label {
+            font-size: 1rem;
+            color: #b8f2e6;
+            margin-bottom: 5px;
+        }
+
+        .victory-stat .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #bb86fc;
+        }
+
+        .continue-btn {
+            background-color: #4CAF50;
+            color: white;
+            font-size: 1.3rem;
+            padding: 15px 40px;
+            margin-top: 20px;
+        }
+
+        .continue-btn:hover {
+            background-color: #45a049;
+            transform: translateY(-3px);
+        }
+
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #b8f2e6;
+            font-size: 0.9rem;
+            padding: 20px;
+        }
+
+        /* 动画 */
+        @keyframes pulse {
+            0% { box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); }
+            50% { box-shadow: 0 4px 12px rgba(187, 134, 252, 0.5); }
+            100% { box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2); }
+        }
+
+        @keyframes celebrate {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem;
+            }
+            
+            .instructions-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .victory-message h2 {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .game-info {
+                flex-direction: column;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            button {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .difficulty-selector {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .victory-stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-puzzle-piece"></i> 数字华容道</h1>
+            <p class="subtitle">将数字按顺序排列，空白格在最后</p>
+        </header>
+        
+        <div class="game-info">
+            <div class="info-box">
+                <div class="info-title">步数</div>
+                <div class="info-value" id="moves">0</div>
+            </div>
+            <div class="info-box">
+                <div class="info-title">用时</div>
+                <div class="info-value" id="timer">00:00</div>
+            </div>
+            <div class="info-box">
+                <div class="info-title">最佳记录</div>
+                <div class="info-value" id="best-score">--:--</div>
+            </div>
+        </div>
+        
+        <div class="game-container">
+            <div class="board-container">
+                <div class="game-board" id="game-board">
+                    <!-- 游戏棋盘将通过JavaScript生成 -->
+                </div>
+            </div>
+            
+            <div class="controls">
+                <button class="new-game-btn" id="new-game-btn">
+                    <i class="fas fa-plus-circle"></i> 新游戏
+                </button>
+                <button class="shuffle-btn" id="shuffle-btn">
+                    <i class="fas fa-random"></i> 重新打乱
+                </button>
+                <button class="hint-btn" id="hint-btn">
+                    <i class="fas fa-lightbulb"></i> 提示
+                </button>
+                <div class="difficulty-selector">
+                    <button class="difficulty-btn active" data-size="3">3×3</button>
+                    <button class="difficulty-btn" data-size="4">4×4</button>
+                    <button class="difficulty-btn" data-size="5">5×5</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h2><i class="fas fa-info-circle"></i> 游戏说明</h2>
+            <div class="instructions-content">
+                <div class="instructions-column">
+                    <ul>
+                        <li><i class="fas fa-bullseye"></i> <strong>游戏目标：</strong>将数字按顺序排列（从左到右，从上到下），空白块在最后</li>
+                        <li><i class="fas fa-arrows-alt"></i> <strong>移动规则：</strong>点击与空白块相邻的数字块，使其移动到空白位置</li>
+                        <li><i class="fas fa-tachometer-alt"></i> <strong>难度等级：</strong>选择3×3、4×4或5×5的棋盘大小</li>
+                    </ul>
+                </div>
+                <div class="instructions-column">
+                    <ul>
+                        <li><i class="fas fa-check-circle"></i> <strong>提示功能：</strong>点击提示按钮，可移动的数字块会闪烁提示</li>
+                        <li><i class="fas fa-history"></i> <strong>游戏记录：</strong>最佳完成时间会保存在浏览器中</li>
+                        <li><i class="fas fa-mobile-alt"></i> <strong>设备支持：</strong>在电脑和手机上都可以玩，支持鼠标和触摸操作</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>数字华容道游戏 | 使用 HTML、CSS 和 JavaScript 制作 | 拖动滑块排列数字</p>
+        </footer>
+    </div>
+
+    <!-- 胜利弹窗 -->
+    <div class="victory-overlay" id="victory-overlay">
+        <div class="victory-message">
+            <h2><i class="fas fa-trophy"></i> 恭喜你！</h2>
+            <p>你成功完成了数字华容道！</p>
+            
+            <div class="victory-stats">
+                <div class="victory-stat">
+                    <div class="label">用时</div>
+                    <div class="value" id="victory-time">00:00</div>
+                </div>
+                <div class="victory-stat">
+                    <div class="label">步数</div>
+                    <div class="value" id="victory-moves">0</div>
+                </div>
+                <div class="victory-stat">
+                    <div class="label">难度</div>
+                    <div class="value" id="victory-difficulty">3×3</div>
+                </div>
+                <div class="victory-stat">
+                    <div class="label">最佳记录</div>
+                    <div class="value" id="victory-best">--:--</div>
+                </div>
+            </div>
+            
+            <button class="continue-btn" id="continue-btn">
+                <i class="fas fa-redo"></i> 再来一局
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 游戏状态变量
+        let boardSize = 4; // 默认4x4
+        let board = [];
+        let emptyRow, emptyCol;
+        let moves = 0;
+        let seconds = 0;
+        let timerInterval;
+        let gameActive = false;
+        let bestTimes = {3: null, 4: null, 5: null};
+        
+        // DOM元素
+        const gameBoard = document.getElementById('game-board');
+        const movesElement = document.getElementById('moves');
+        const timerElement = document.getElementById('timer');
+        const bestScoreElement = document.getElementById('best-score');
+        const newGameButton = document.getElementById('new-game-btn');
+        const shuffleButton = document.getElementById('shuffle-btn');
+        const hintButton = document.getElementById('hint-btn');
+        const difficultyButtons = document.querySelectorAll('.difficulty-btn');
+        const victoryOverlay = document.getElementById('victory-overlay');
+        const victoryTime = document.getElementById('victory-time');
+        const victoryMoves = document.getElementById('victory-moves');
+        const victoryDifficulty = document.getElementById('victory-difficulty');
+        const victoryBest = document.getElementById('victory-best');
+        const continueButton = document.getElementById('continue-btn');
+        
+        // 从本地存储加载最佳记录
+        function loadBestTimes() {
+            const savedTimes = localStorage.getItem('klotskiBestTimes');
+            if (savedTimes) {
+                bestTimes = JSON.parse(savedTimes);
+                updateBestScoreDisplay();
+            }
+        }
+        
+        // 保存最佳记录到本地存储
+        function saveBestTimes() {
+            localStorage.setItem('klotskiBestTimes', JSON.stringify(bestTimes));
+        }
+        
+        // 更新最佳记录显示
+        function updateBestScoreDisplay() {
+            const bestTime = bestTimes[boardSize];
+            if (bestTime) {
+                bestScoreElement.textContent = formatTime(bestTime);
+            } else {
+                bestScoreElement.textContent = '--:--';
+            }
+        }
+        
+        // 格式化时间显示（MM:SS）
+        function formatTime(totalSeconds) {
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+        
+        // 初始化游戏棋盘
+        function initBoard() {
+            // 清空棋盘
+            gameBoard.innerHTML = '';
+            
+            // 设置棋盘网格
+            gameBoard.style.gridTemplateColumns = `repeat(${boardSize}, 1fr)`;
+            gameBoard.style.gridTemplateRows = `repeat(${boardSize}, 1fr)`;
+            
+            // 计算方块大小
+            const tileSize = Math.min(100, 400 / boardSize);
+            document.documentElement.style.setProperty('--tile-size', `${tileSize}px`);
+            
+            // 生成数字数组（1到N-1，最后一个为空）
+            const numbers = [];
+            for (let i = 1; i < boardSize * boardSize; i++) {
+                numbers.push(i);
+            }
+            numbers.push(null); // 空方块
+            
+            // 初始化棋盘数组
+            board = [];
+            for (let i = 0; i < boardSize; i++) {
+                board[i] = [];
+                for (let j = 0; j < boardSize; j++) {
+                    const index = i * boardSize + j;
+                    board[i][j] = numbers[index];
+                    
+                    // 记录空方块的位置
+                    if (numbers[index] === null) {
+                        emptyRow = i;
+                        emptyCol = j;
+                    }
+                }
+            }
+            
+            // 渲染棋盘
+            renderBoard();
+        }
+        
+        // 渲染棋盘
+        function renderBoard() {
+            gameBoard.innerHTML = '';
+            
+            for (let i = 0; i < boardSize; i++) {
+                for (let j = 0; j < boardSize; j++) {
+                    const value = board[i][j];
+                    const tile = document.createElement('div');
+                    
+                    // 设置方块样式
+                    tile.className = 'tile';
+                    if (value === null) {
+                        tile.className += ' empty';
+                        tile.textContent = '';
+                    } else {
+                        tile.textContent = value;
+                        
+                        // 如果方块在正确位置，添加correct类
+                        const correctRow = Math.floor((value - 1) / boardSize);
+                        const correctCol = (value - 1) % boardSize;
+                        if (i === correctRow && j === correctCol) {
+                            tile.classList.add('correct');
+                        }
+                        
+                        // 检查是否可以移动到此空方块
+                        if (canMove(i, j)) {
+                            tile.classList.add('movable');
+                        }
+                        
+                        // 添加点击事件
+                        tile.addEventListener('click', () => moveTile(i, j));
+                        
+                        // 添加触摸事件支持
+                        tile.addEventListener('touchstart', (e) => {
+                            e.preventDefault();
+                            moveTile(i, j);
+                        });
+                    }
+                    
+                    // 设置方块大小
+                    tile.style.width = `calc((min(400px, 90vw) - ${boardSize * 10 + 30}px) / ${boardSize})`;
+                    tile.style.height = tile.style.width;
+                    
+                    gameBoard.appendChild(tile);
+                }
+            }
+        }
+        
+        // 检查方块是否可以移动
+        function canMove(row, col) {
+            // 检查是否与空方块相邻（上、下、左、右）
+            return (Math.abs(row - emptyRow) === 1 && col === emptyCol) || 
+                   (Math.abs(col - emptyCol) === 1 && row === emptyRow);
+        }
+        
+        // 移动方块
+        function moveTile(row, col) {
+            if (!gameActive) {
+                startGame();
+            }
+            
+            if (canMove(row, col)) {
+                // 交换方块和空方块的位置
+                board[emptyRow][emptyCol] = board[row][col];
+                board[row][col] = null;
+                
+                // 更新空方块位置
+                emptyRow = row;
+                emptyCol = col;
+                
+                // 更新步数
+                moves++;
+                movesElement.textContent = moves;
+                
+                // 重新渲染棋盘
+                renderBoard();
+                
+                // 检查是否完成游戏
+                if (checkVictory()) {
+                    endGame(true);
+                }
+            }
+        }
+        
+        // 开始游戏
+        function startGame() {
+            if (!gameActive) {
+                gameActive = true;
+                seconds = 0;
+                timerInterval = setInterval(updateTimer, 1000);
+                updateTimerDisplay();
+            }
+        }
+        
+        // 更新计时器
+        function updateTimer() {
+            seconds++;
+            updateTimerDisplay();
+        }
+        
+        // 更新计时器显示
+        function updateTimerDisplay() {
+            timerElement.textContent = formatTime(seconds);
+        }
+        
+        // 检查是否胜利
+        function checkVictory() {
+            let expectedValue = 1;
+            for (let i = 0; i < boardSize; i++) {
+                for (let j = 0; j < boardSize; j++) {
+                    // 跳过最后一个位置（应该是空方块）
+                    if (i === boardSize - 1 && j === boardSize - 1) {
+                        if (board[i][j] !== null) return false;
+                    } else {
+                        if (board[i][j] !== expectedValue) return false;
+                        expectedValue++;
+                    }
+                }
+            }
+            return true;
+        }
+        
+        // 结束游戏
+        function endGame(isVictory = false) {
+            clearInterval(timerInterval);
+            gameActive = false;
+            
+            if (isVictory) {
+                // 更新最佳记录
+                const currentBest = bestTimes[boardSize];
+                if (currentBest === null || seconds < currentBest) {
+                    bestTimes[boardSize] = seconds;
+                    saveBestTimes();
+                    updateBestScoreDisplay();
+                }
+                
+                // 显示胜利弹窗
+                showVictoryModal();
+            }
+        }
+        
+        // 显示胜利弹窗
+        function showVictoryModal() {
+            victoryTime.textContent = formatTime(seconds);
+            victoryMoves.textContent = moves;
+            victoryDifficulty.textContent = `${boardSize}×${boardSize}`;
+            
+            const bestTime = bestTimes[boardSize];
+            victoryBest.textContent = bestTime ? formatTime(bestTime) : '--:--';
+            
+            victoryOverlay.style.display = 'flex';
+        }
+        
+        // 打乱棋盘
+        function shuffleBoard() {
+            // 重新开始计时和步数
+            resetGameStats();
+            
+            // 使用随机移动算法打乱棋盘
+            // 从完成状态开始，进行多次随机移动
+            const totalMoves = boardSize * boardSize * 50; // 移动次数随棋盘大小增加
+            
+            for (let i = 0; i < totalMoves; i++) {
+                // 找到所有可以移动的方块
+                const movableTiles = [];
+                for (let row = 0; row < boardSize; row++) {
+                    for (let col = 0; col < boardSize; col++) {
+                        if (board[row][col] !== null && canMove(row, col)) {
+                            movableTiles.push({row, col});
+                        }
+                    }
+                }
+                
+                // 随机选择一个可移动方块
+                if (movableTiles.length > 0) {
+                    const randomTile = movableTiles[Math.floor(Math.random() * movableTiles.length)];
+                    
+                    // 移动选中的方块
+                    const temp = board[emptyRow][emptyCol];
+                    board[emptyRow][emptyCol] = board[randomTile.row][randomTile.col];
+                    board[randomTile.row][randomTile.col] = temp;
+                    
+                    // 更新空方块位置
+                    emptyRow = randomTile.row;
+                    emptyCol = randomTile.col;
+                }
+            }
+            
+            // 重新渲染棋盘
+            renderBoard();
+        }
+        
+        // 重置游戏统计
+        function resetGameStats() {
+            moves = 0;
+            seconds = 0;
+            movesElement.textContent = moves;
+            updateTimerDisplay();
+            
+            clearInterval(timerInterval);
+            gameActive = false;
+        }
+        
+        // 提示功能
+        function showHint() {
+            // 找到所有可移动的方块
+            const movableTiles = document.querySelectorAll('.tile.movable:not(.empty)');
+            
+            if (movableTiles.length > 0) {
+                // 闪烁提示可移动的方块
+                movableTiles.forEach(tile => {
+                    tile.style.animation = 'pulse 0.5s 3';
+                });
+                
+                // 重置动画
+                setTimeout(() => {
+                    movableTiles.forEach(tile => {
+                        tile.style.animation = '';
+                    });
+                }, 1500);
+            }
+        }
+        
+        // 新游戏
+        function newGame() {
+            resetGameStats();
+            shuffleBoard();
+            victoryOverlay.style.display = 'none';
+        }
+        
+        // 改变难度
+        function changeDifficulty(size) {
+            boardSize = size;
+            
+            // 更新难度按钮状态
+            difficultyButtons.forEach(btn => {
+                if (parseInt(btn.dataset.size) === size) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+            
+            // 初始化新棋盘
+            initBoard();
+            
+            // 重置游戏统计
+            resetGameStats();
+            
+            // 更新最佳记录显示
+            updateBestScoreDisplay();
+            
+            // 隐藏胜利弹窗
+            victoryOverlay.style.display = 'none';
+        }
+        
+        // 初始化游戏
+        function initGame() {
+            loadBestTimes();
+            initBoard();
+            resetGameStats();
+            
+            // 事件监听
+            newGameButton.addEventListener('click', newGame);
+            shuffleButton.addEventListener('click', shuffleBoard);
+            hintButton.addEventListener('click', showHint);
+            continueButton.addEventListener('click', newGame);
+            
+            // 难度按钮事件
+            difficultyButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    changeDifficulty(parseInt(btn.dataset.size));
+                });
+            });
+            
+            // 添加键盘控制
+            document.addEventListener('keydown', (e) => {
+                if (!gameActive) return;
+                
+                let targetRow = emptyRow;
+                let targetCol = emptyCol;
+                
+                switch(e.key) {
+                    case 'ArrowUp':
+                        targetRow = emptyRow + 1;
+                        break;
+                    case 'ArrowDown':
+                        targetRow = emptyRow - 1;
+                        break;
+                    case 'ArrowLeft':
+                        targetCol = emptyCol + 1;
+                        break;
+                    case 'ArrowRight':
+                        targetCol = emptyCol - 1;
+                        break;
+                    default:
+                        return;
+                }
+                
+                // 检查目标位置是否有效
+                if (targetRow >= 0 && targetRow < boardSize && targetCol >= 0 && targetCol < boardSize) {
+                    moveTile(targetRow, targetCol);
+                }
+            });
+        }
+        
+        // 页面加载时初始化游戏
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
